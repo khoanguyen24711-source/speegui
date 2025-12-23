@@ -1,0 +1,107 @@
+local CoreGui = game:GetService("CoreGui")
+local TweenService = game:GetService("TweenService")
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+-- 二重起動防止
+if CoreGui:FindFirstChild("MyCustomHub") then CoreGui.MyCustomHub:Destroy() end
+
+local ScreenGui = Instance.new("ScreenGui", CoreGui)
+ScreenGui.Name = "MyCustomHub"
+
+-- 1. メインフレーム
+local MainFrame = Instance.new("Frame", ScreenGui)
+MainFrame.Size = UDim2.new(0, 300, 0, 300)
+MainFrame.Position = UDim2.new(0, -350, 0.5, -150) -- 最初は左側に隠す
+MainFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+MainFrame.BorderSizePixel = 0
+MainFrame.ClipsDescendants = true
+
+local MainCorner = Instance.new("UICorner", MainFrame)
+MainCorner.CornerRadius = UDim.new(0, 12)
+
+-- 2. タイトルラベル
+local Title = Instance.new("TextLabel", MainFrame)
+Title.Size = UDim2.new(1, 0, 0, 40)
+Title.BackgroundTransparency = 1
+Title.Text = "My Custom Hub"
+Title.TextColor3 = Color3.new(1, 1, 1)
+Title.TextSize = 20
+Title.Font = Enum.Font.GothamBold
+
+-- 3. スクロールエリア
+local ScrollFrame = Instance.new("ScrollingFrame", MainFrame)
+ScrollFrame.Size = UDim2.new(1, -20, 1, -60)
+ScrollFrame.Position = UDim2.new(0, 10, 0, 50)
+ScrollFrame.BackgroundTransparency = 1
+ScrollFrame.ScrollBarThickness = 4
+ScrollFrame.AutomaticCanvasSize = Enum.AutomaticSize.Y
+ScrollFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
+
+local Layout = Instance.new("UIListLayout", ScrollFrame)
+Layout.Padding = UDim.new(0, 10)
+Layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+
+--- 【ここからスピード変更機能】 ---
+
+-- スピード設定の土台
+local SpeedContainer = Instance.new("Frame", ScrollFrame)
+SpeedContainer.Size = UDim2.new(0.9, 0, 0, 70)
+SpeedContainer.BackgroundColor3 = Color3.fromRGB(35, 35, 45)
+Instance.new("UICorner", SpeedContainer)
+
+-- タイトル: "Select Speed"
+local SpeedTitle = Instance.new("TextLabel", SpeedContainer)
+SpeedTitle.Size = UDim2.new(1, 0, 0, 30)
+SpeedTitle.BackgroundTransparency = 1
+SpeedTitle.Text = "Select Speed"
+SpeedTitle.TextColor3 = Color3.fromRGB(200, 200, 200)
+SpeedTitle.TextSize = 14
+SpeedTitle.Font = Enum.Font.Gotham
+
+-- 入力ボックス
+local SpeedInput = Instance.new("TextBox", SpeedContainer)
+SpeedInput.Size = UDim2.new(0.8, 0, 0, 30)
+SpeedInput.Position = UDim2.new(0.1, 0, 0.5, 0)
+SpeedInput.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
+SpeedInput.PlaceholderText = "Input (Default: 16)"
+SpeedInput.Text = ""
+SpeedInput.TextColor3 = Color3.new(1, 1, 1)
+SpeedInput.ClearTextOnFocus = true
+Instance.new("UICorner", SpeedInput)
+
+-- スピード変更の動作
+SpeedInput.FocusLost:Connect(function(enter)
+    if enter then
+        local val = tonumber(SpeedInput.Text)
+        if val then
+            if player.Character and player.Character:FindFirstChild("Humanoid") then
+                player.Character.Humanoid.WalkSpeed = val
+                SpeedInput.Text = "Set to: " .. val
+            end
+        else
+            SpeedInput.Text = ""
+            SpeedInput.PlaceholderText = "Numbers Only!"
+        end
+    end
+end)
+
+--- 【開閉ボタンの設定】 ---
+
+local ToggleButton = Instance.new("TextButton", ScreenGui)
+ToggleButton.Size = UDim2.new(0, 50, 0, 50)
+ToggleButton.Position = UDim2.new(0, 10, 0.5, -25)
+ToggleButton.BackgroundColor3 = Color3.fromRGB(45, 45, 60)
+ToggleButton.Text = "★"
+ToggleButton.TextColor3 = Color3.new(1, 1, 1)
+ToggleButton.TextSize = 25
+Instance.new("UICorner", ToggleButton).CornerRadius = UDim.new(1, 0)
+
+local isOpen = false
+ToggleButton.MouseButton1Click:Connect(function()
+    isOpen = not isOpen
+    local targetPos = isOpen and UDim2.new(0, 70, 0.5, -150) or UDim2.new(0, -350, 0.5, -150)
+    TweenService:Create(MainFrame, TweenInfo.new(0.4, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {Position = targetPos}):Play()
+end)
+
+print("Speed Hub Loaded!")
